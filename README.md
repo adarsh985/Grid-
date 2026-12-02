@@ -28,6 +28,10 @@ For full service boundaries, RBAC roles, and energy-loss parity details, see [do
    ```bash
    docker compose up -d --build
    ```
+   Or pull and run the pre-built images published to GitHub Container Registry (`ghcr.io`):
+   ```bash
+   docker compose -f docker-compose.ghcr.yml up -d
+   ```
 3. Verify services are healthy (`backend` automatically runs schema migration and idempotent demo seeding on startup):
    ```bash
    docker compose ps
