@@ -1,3 +1,4 @@
+import { API_BASE_URL, getAuthToken } from '../api';
 import type { ModelInfo } from '../types';
 
 export type ModelInfoStatus = 'ok' | 'unavailable' | 'not_evaluated';
@@ -39,12 +40,20 @@ function hasEvaluatedMetrics(payload: unknown): payload is ModelInfo {
 export async function fetchModelInfo(
   options: FetchModelInfoOptions = {},
 ): Promise<ModelInfoResult> {
-  const { timeoutMs = 4500, signal, endpoint } = options;
-  const baseUrl = import.meta.env.VITE_ML_SERVICE_URL
+  const { timeoutMs = 15000, signal, endpoint } = options;
+  const mlBaseUrl = import.meta.env.VITE_ML_SERVICE_URL
     ? String(import.meta.env.VITE_ML_SERVICE_URL).replace(/\/$/, '')
     : '';
-  const url = endpoint || `${baseUrl}/model/info`;
-  const sourceLabel = endpoint || '/model/info';
+  const token = getAuthToken();
+  const useBackendProxy = !endpoint && !mlBaseUrl && Boolean(API_BASE_URL && token);
+  const url =
+    endpoint ||
+    (mlBaseUrl
+      ? `${mlBaseUrl}/model/info`
+      : useBackendProxy
+        ? `${API_BASE_URL}/api/model/info`
+        : '/model/info');
+  const sourceLabel = endpoint || (useBackendProxy ? '/api/model/info' : '/model/info');
   const checkedAt = new Date().toISOString();
 
   const controller = new AbortController();
@@ -65,9 +74,13 @@ export async function fetchModelInfo(
   }, timeoutMs);
 
   try {
+    const headers: Record<string, string> = { Accept: 'application/json' };
+    if (useBackendProxy && token) {
+      headers.Authorization = `Bearer ${token}`;
+    }
     const res = await fetch(url, {
       method: 'GET',
-      headers: { Accept: 'application/json' },
+      headers,
       signal: controller.signal,
     });
 
