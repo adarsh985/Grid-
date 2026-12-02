@@ -12,11 +12,11 @@ Distribution utilities monitor 3-phase low-voltage feeders for voltage sags, swe
 
 ```mermaid
 flowchart LR
-    SIM["Simulator (Python, 1 Hz telemetry)"] -->|POST /api/readings| BE["Backend API (Node / Express / Socket.IO)"]
-    BE <-->|SQL: meters, readings, alerts, audit| PG[("PostgreSQL 16")]
-    BE <-->|POST /predict, GET /model/info| ML["ML Service (FastAPI: IF + LSTM + Rules)"]
-    FE["Frontend HMI (React + Vite Proxy :5173)"] <-->|/api & /socket.io| BE
-    FE <-->|/model/info (via /model/ proxy)| ML
+    SIM["Simulator (Python, 1 Hz telemetry)"] -->|"POST /api/readings"| BE["Backend API (Node / Express / Socket.IO)"]
+    BE <-->|"SQL: meters, readings, alerts, audit"| PG[("PostgreSQL 16")]
+    BE <-->|"POST /predict, GET /model/info"| ML["ML Service (FastAPI: IF + LSTM + Rules)"]
+    FE["Frontend HMI (React + Vite Proxy :5173)"] <-->|"/api and /socket.io"| BE
+    FE <-->|"/model/info via /model/ proxy"| ML
 ```
 
 For full service boundaries, RBAC roles, and energy-loss parity details, see [docs/architecture.md](docs/architecture.md).
